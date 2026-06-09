@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaStar Hotels — The Post-Stay Intelligence Engine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
+
+  :root {
+    --night: #0f1a26;
+    --night-2: #162230;
+    --night-3: #1d2e40;
+    --navy: #1a2a3a;
+    --navy-light: #2c4055;
+    --gold: #c8a45c;
+    --gold-light: #e0c88a;
+    --gold-glow: rgba(200,164,92,0.15);
+    --cream: #f5f0e8;
+    --cream-2: #ede6db;
+    --cream-dark: #e0d5c5;
+    --white: #ffffff;
+    --grey-50: #f8f7f5;
+    --grey-100: #eae7e0;
+    --grey-200: #d5d0c8;
+    --grey-300: #b8b0a4;
+    --grey-400: #9a9488;
+    --grey-500: #7d7668;
+    --grey-600: #6b6558;
+    --grey-700: #544e42;
+    --grey-800: #3a352e;
+    --text: #2a251e;
+    --text-light: #6b6558;
+    --green: #3a7a5a;
+    --green-light: #e8f5ee;
+    --green-bright: #4caf7a;
+    --amber: #c89030;
+    --amber-light: #fdf3e0;
+    --red: #b04040;
+    --red-light: #fce8e8;
+    --red-bright: #d45c5c;
+    --shadow-sm: 0 1px 4px rgba(15,26,38,0.06);
+    --shadow: 0 2px 12px rgba(15,26,38,0.08);
+    --shadow-lg: 0 8px 32px rgba(15,26,38,0.12);
+    --shadow-xl: 0 16px 48px rgba(15,26,38,0.16);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --font: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-mono: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
+    --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 0 0 var(--gold-glow); } 50% { box-shadow: 0 0 0 10px transparent; } }
+  @keyframes shimmer { 0% { background-position: -200px 0; } 100% { background-position: calc(200px + 100%) 0; } }
+  @keyframes dotPulse { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.4); } }
+  @keyframes slideInRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes borderGlow { 0%, 100% { border-color: var(--gold); } 50% { border-color: var(--gold-light); } }
+  @keyframes countNum { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+
+  .afu { animation: fadeUp 0.5s ease both; }
+  .afi { animation: fadeIn 0.4s ease both; }
+  .asi { animation: slideInRight 0.4s ease both; }
+  .asc { animation: scaleIn 0.35s ease both; }
+  .d1 { animation-delay: 0.08s; }
+  .d2 { animation-delay: 0.16s; }
+  .d3 { animation-delay: 0.24s; }
+  .d4 { animation-delay: 0.32s; }
+  .d5 { animation-delay: 0.40s; }
+  .d6 { animation-delay: 0.48s; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--grey-300); border-radius: 3px; }
+
+  .top-nav {
+    background: var(--night);
+    padding: 0 40px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  @media (max-width: 960px) { .top-nav { padding: 0 16px; } }
+
+  .top-nav .brand { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; }
+  .top-nav .brand .logo {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 6px;
+    display: flex;
+    align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: 800; color: var(--night);
+  }
+  .top-nav .brand .name { font-weight: 600; font-size: 0.95rem; letter-spacing: 0.02em; }
+  .top-nav .brand .tagline { font-size: 0.72rem; color: var(--gold-light); font-weight: 400; opacity: 0.8; display: none; }
+  @media (min-width: 600px) { .top-nav .brand .tagline { display: inline; margin-left: 4px; } }
+
+  .top-nav .stats { display: flex; gap: 16px; align-items: center; }
+  .top-nav .stats .stat { text-align: right; }
+  .top-nav .stats .stat .num { color: var(--white); font-weight: 600; font-size: 0.82rem; }
+  .top-nav .stats .stat .lbl { color: var(--grey-400); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .top-nav .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-bright); display: inline-block; animation: pulseGlow 2s infinite; margin-right: 6px; }
+
+  .app-layout { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 60px); }
+  @media (max-width: 960px) { .app-layout { grid-template-columns: 1fr; } }
+
+  /* ------- SIDEBAR ------- */
+  .sidebar {
+    background: var(--white);
+    border-right: 1px solid var(--cream-dark);
+    padding: 20px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar .st {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--grey-400); font-weight: 600; margin-bottom: 10px; padding: 0 8px;
+  }
+  .sidebar .st .sc { color: var(--grey-300); font-weight: 400; }
+
+  .sidebar .s-search { margin: 0 8px 14px; position: relative; }
+  .sidebar .s-search input {
+    width: 100%; padding: 9px 12px 9px 34px;
+    border: 1px solid var(--grey-100); border-radius: var(--radius-sm);
+    font-size: 0.8rem; font-family: var(--font);
+    background: var(--grey-50); color: var(--text); outline: none;
+    transition: var(--transition);
+  }
+  .sidebar .s-search input:focus { border-color: var(--gold); background: var(--white); box-shadow: 0 0 0 3px var(--gold-glow); }
+  .sidebar .s-search .si { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--grey-400); font-size: 0.85rem; pointer-events: none; }
+
+  .gl { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+
+  .gc {
+    background: var(--grey-50); border: 1.5px solid transparent; border-radius: var(--radius-sm);
+    padding: 12px 14px; cursor: pointer; transition: all var(--transition); position: relative;
+  }
+  .gc:hover { background: var(--cream); border-color: var(--cream-dark); transform: translateX(2px); }
+  .gc.active { background: var(--white); border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-glow); }
+  .gc .pl { position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 0 3px 3px 0; }
+  .gc .pl.high { background: var(--green-bright); }
+  .gc .pl.low { background: var(--red-bright); }
+  .gc .pl.medium { background: var(--amber); }
+
+  .gc .r1 { display: flex; align-items: center; gap: 10px; }
+  .gc .init {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; color: var(--white); flex-shrink: 0;
+  }
+  .gc .init.bl { background: linear-gradient(135deg, #3a7ab8, #2a5a8a); }
+  .gc .init.gr { background: linear-gradient(135deg, var(--green-bright), #2d8a5a); }
+  .gc .init.rs { background: linear-gradient(135deg, #d45c7a, #a83858); }
+  .gc .init.am { background: linear-gradient(135deg, var(--amber), #a07020); }
+  .gc .init.pu { background: linear-gradient(135deg, #8a6ab8, #6a4a98); }
+  .gc .init.te { background: linear-gradient(135deg, #4a9a8a, #2a7a6a); }
+
+  .gc .nr { flex: 1; min-width: 0; }
+  .gc .nr .nm { font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; gap: 6px; }
+  .gc .nr .nm .bdg {
+    font-size: 0.6rem; font-weight: 600; padding: 1px 7px; border-radius: 8px; letter-spacing: 0.02em;
+  }
+  .bdg.b2b { background: #e0e8f5; color: #2a5a8a; }
+  .bdg.fam { background: var(--green-light); color: var(--green); }
+  .bdg.cpl { background: var(--amber-light); color: var(--amber); }
+  .bdg.sol { background: #e8e0f5; color: #6a4a98; }
+  .bdg.lei { background: var(--red-light); color: var(--red); }
+
+  .gc .nr .pr { font-size: 0.72rem; color: var(--text-light); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gc .r2 { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-left: 46px; }
+  .gc .r2 .tag { font-size: 0.65rem; font-weight: 500; padding: 1px 8px; border-radius: 8px; }
+  .tag.high { background: var(--green-light); color: var(--green); }
+  .tag.medium { background: var(--amber-light); color: var(--amber); }
+  .tag.low { background: var(--red-light); color: var(--red); }
+  .gc .r2 .meta { font-size: 0.68rem; color: var(--grey-400); }
+
+  /* ------- MAIN ------- */
+  .main {
+    padding: 0;
+    overflow-y: auto;
+    background: var(--grey-50);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ------- HERO SECTION (always visible) ------- */
+  .hero {
+    padding: 36px 40px 32px;
+    background:
+      radial-gradient(ellipse at 20% 30%, rgba(200,164,92,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 70%, rgba(26,42,58,0.04) 0%, transparent 60%);
+    border-bottom: 1px solid var(--cream-dark);
+    transition: all var(--transition);
+  }
+  .hero.compact {
+    padding: 14px 40px 12px;
+    background: var(--white);
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  @media (max-width: 960px) { .hero { padding: 24px 20px 20px; } .hero.compact { padding: 10px 16px 8px; } }
+
+  .hero .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .hero .top-row .brand-area { display: flex; align-items: center; gap: 14px; }
+  .hero .top-row .brand-area .h-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    background: var(--white);
+    flex-shrink: 0;
+    transition: all var(--transition);
+  }
+  .hero.compact .top-row .brand-area .h-icon { width: 36px; height: 36px; font-size: 1.1rem; }
+
+  .hero .top-row .brand-area .h-text h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--night);
+    line-height: 1.2;
+    transition: all var(--transition);
+  }
+  .hero.compact .top-row .brand-area .h-text h1 { font-size: 1.2rem; }
+
+  .hero .top-row .brand-area .h-text .slogan {
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--gold);
+    font-weight: 500;
+    transition: all var(--transition);
+  }
+  .hero.compact .top-row .brand-area .h-text .slogan { font-size: 0.78rem; }
+
+  .hero .top-row .guest-chip {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px 8px 10px;
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 30px;
+    flex-shrink: 0;
+    animation: scaleIn 0.3s ease;
+  }
+  .hero .top-row .guest-chip.visible { display: flex; }
+  .hero .top-row .guest-chip .chip-init {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; font-weight: 700; color: var(--white); flex-shrink: 0;
+  }
+  .hero .top-row .guest-chip .chip-name { font-weight: 600; font-size: 0.82rem; }
+  .hero .top-row .guest-chip .chip-close {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--grey-200); border: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.55rem; cursor: pointer; color: var(--grey-600);
+    transition: var(--transition);
+  }
+  .hero .top-row .guest-chip .chip-close:hover { background: var(--grey-300); }
+
+  .hero .sub-text {
+    margin-top: 12px;
+    max-width: 560px;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    transition: all var(--transition);
+  }
+  .hero.compact .sub-text { display: none; }
+
+  .hero .stats-bar {
+    display: flex;
+    gap: 24px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+    transition: all var(--transition);
+  }
+  .hero.compact .stats-bar { display: none; }
+
+  .hero .stats-bar .sv { text-align: center; }
+  .hero .stats-bar .sv .n { font-size: 1.3rem; font-weight: 700; color: var(--night); }
+  .hero .stats-bar .sv .l { font-size: 0.65rem; color: var(--grey-400); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 1px; }
+  .hero .stats-bar .sd { width: 1px; background: var(--cream-dark); align-self: stretch; }
+
+  .hero .cta-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+    transition: all var(--transition);
+  }
+  .hero.compact .cta-row { display: none; }
+
+  .btn-h { padding: 10px 24px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all var(--transition); border: none; font-family: var(--font); }
+  .btn-h:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .btn-h.p { background: var(--night); color: var(--white); }
+  .btn-h.p:hover { background: var(--navy-light); }
+  .btn-h.s { background: var(--white); color: var(--text); border: 1.5px solid var(--grey-200); }
+  .btn-h.s:hover { border-color: var(--gold); }
+
+  /* ------- WORKFLOW AREA ------- */
+  .wf-area {
+    padding: 20px 40px 32px;
+    display: none;
+    flex: 1;
+  }
+  .wf-area.visible { display: block; }
+  @media (max-width: 960px) { .wf-area { padding: 16px; } }
+
+  .wf-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 20px;
+    padding: 12px 18px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--cream-dark);
+    overflow-x: auto;
+    animation: slideDown 0.3s ease;
+  }
+  .wf-bar .ws {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: all var(--transition);
+    color: var(--grey-300);
+    border: 1px solid transparent;
+  }
+  .wf-bar .ws .wd { width: 7px; height: 7px; border-radius: 50%; background: var(--grey-200); transition: all var(--transition); }
+  .wf-bar .ws.pending { color: var(--grey-400); }
+  .wf-bar .ws.active { color: var(--night); background: var(--cream); border-color: var(--gold); }
+  .wf-bar .ws.active .wd { background: var(--gold); animation: dotPulse 1.5s infinite; }
+  .wf-bar .ws.done { color: var(--green); }
+  .wf-bar .ws.done .wd { background: var(--green); }
+  .wf-bar .wa { color: var(--grey-200); font-size: 0.9rem; flex-shrink: 0; }
+
+  /* ------- AGENT OUTPUT ------- */
+  .ao {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--cream-dark);
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+    margin-top: 14px;
+  }
+  .ao:first-of-type { margin-top: 0; }
+
+  .ao .ah {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--grey-100);
+    background: var(--grey-50);
+  }
+  .ao .ah .aa {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+    border: 2px solid var(--grey-200); position: relative;
+  }
+  .ao .ah .aa .co {
+    position: absolute; bottom: -4px; right: -4px;
+    width: 17px; height: 17px;
+    background: var(--green); border: 2px solid var(--white);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.5rem; color: var(--white); font-weight: 700;
+  }
+  .ao .ah .ai .an { font-weight: 600; font-size: 0.9rem; }
+  .ao .ah .ai .ar { font-size: 0.72rem; color: var(--text-light); }
+  .ao .ah .as {
+    margin-left: auto;
+    padding: 3px 12px; border-radius: 10px;
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.02em;
+  }
+  .as.done { background: var(--green-light); color: var(--green); }
+  .as.working { background: var(--amber-light); color: var(--amber); animation: borderGlow 1.5s infinite; }
+
+  .ao .ab {
+    padding: 20px 22px;
+    font-size: 0.86rem;
+    line-height: 1.7;
+    max-height: 500px;
+    overflow-y: auto;
+  }
+  .ao .ab h3 { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey-400); margin-bottom: 6px; font-weight: 600; }
+  .ao .ab h4 { font-size: 0.8rem; font-weight: 600; margin: 10px 0 3px; }
+  .ao .ab p { margin-bottom: 6px; }
+  .ao .ab code { font-family: var(--font-mono); font-size: 0.78rem; background: var(--grey-50); padding: 1px 5px; border-radius: 3px; color: var(--navy); }
+
+  .ab .mg {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 8px;
+    margin: 8px 0 14px;
+  }
+  .ab .mg .mc {
+    background: var(--grey-50); border-radius: var(--radius-sm);
+    padding: 10px; text-align: center;
+    border: 1px solid var(--grey-100);
+  }
+  .ab .mg .mc .mv { font-size: 1.2rem; font-weight: 700; color: var(--night); line-height: 1.2; }
+  .ab .mg .mc .mv.sm { font-size: 0.85rem; }
+  .ab .mg .mc .ml { font-size: 0.62rem; color: var(--text-light); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+  .ab .dt {
+    width: 100%; border-collapse: collapse;
+    margin: 6px 0 12px;
+    font-size: 0.8rem;
+  }
+  .ab .dt th {
+    text-align: left; padding: 5px 10px;
+    background: var(--grey-50); color: var(--text-light);
+    font-weight: 600; font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    border-bottom: 2px solid var(--grey-100);
+  }
+  .ab .dt td { padding: 5px 10px; border-bottom: 1px solid var(--grey-100); vertical-align: top; }
+  .ab .dt tr:last-child td { border-bottom: none; }
+
+  .ab .ins {
+    background: var(--cream); border-left: 3px solid var(--gold);
+    padding: 9px 14px; margin: 8px 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 0.83rem;
+  }
+  .ab .vd {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 13px; border-radius: 10px;
+    font-weight: 600; font-size: 0.76rem; margin-bottom: 8px;
+  }
+  .vd.keep { background: var(--green-light); color: var(--green); }
+  .vd.pivot { background: var(--amber-light); color: var(--amber); }
+  .vd.kill { background: var(--red-light); color: var(--red); }
+
+  .ab .cb {
+    background: var(--grey-50); border: 1px solid var(--grey-100);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    margin: 6px 0 10px;
+    font-family: var(--font-mono); font-size: 0.78rem;
+    line-height: 1.5; white-space: pre-wrap; color: var(--text);
+  }
+  .ab ul.tl { list-style: none; padding: 0; margin: 6px 0; }
+  .ab ul.tl li { padding: 3px 0 3px 16px; position: relative; font-size: 0.8rem; }
+  .ab ul.tl li::before { content: ''; position: absolute; left: 0; top: 11px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: 0.5; }
+
+  .ab .svars { display: flex; flex-direction: column; gap: 3px; margin: 6px 0; }
+  .ab .svars .sv { padding: 4px 10px; background: var(--grey-50); border-radius: 4px; font-size: 0.8rem; border-left: 2px solid var(--grey-200); }
+  .ab .svars .sv.pr { border-left-color: var(--gold); background: var(--cream); font-weight: 500; }
+
+  /* ------- FINAL SUMMARY ------- */
+  .fs {
+    background: linear-gradient(135deg, var(--night) 0%, var(--night-3) 100%);
+    color: var(--white);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin-top: 14px;
+    animation: fadeUp 0.4s ease both;
+    animation-delay: 0.15s;
+  }
+  .fs .fh { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .fs .fh .fi { width: 34px; height: 34px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--night); }
+  .fs .fh h3 { color: var(--gold-light); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .fs .fg { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .fs .fi2 .fl { font-size: 0.62rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; }
+  .fs .fi2 .fv { font-size: 0.95rem; font-weight: 600; margin-top: 1px; }
+  .fs .fi2 .fv.ac { color: var(--gold-light); }
+  .fs .fi2 .fv.dg { color: var(--red-bright); }
+  .fs .fi2 .fv.sc { color: var(--green-bright); }
+
+  .ctrls {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+    animation: fadeUp 0.4s ease both;
+    animation-delay: 0.25s;
+  }
+  .btn {
+    padding: 9px 20px; border: none; border-radius: var(--radius-sm);
+    font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    transition: all var(--transition); font-family: var(--font);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-p { background: var(--night); color: var(--white); }
+  .btn-p:hover { background: var(--navy-light); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .btn-g { background: var(--gold); color: var(--night); }
+  .btn-g:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .btn-o { background: transparent; border: 1.5px solid var(--grey-200); color: var(--text); }
+  .btn-o:hover { border-color: var(--gold); background: var(--cream); transform: translateY(-2px); }
+
+  .lg {
+    margin-top: 18px;
+    animation: fadeUp 0.4s ease;
+  }
+  .lg .lh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .lg .lh h3 { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey-400); font-weight: 600; }
+  .lg .lh .lc { font-size: 0.68rem; color: var(--grey-400); }
+
+  .sl {
+    background: var(--night); color: #b8c8d8;
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-family: var(--font-mono); font-size: 0.72rem;
+    line-height: 1.7; max-height: 100px; overflow-y: auto;
+  }
+  .sl .ts { color: var(--gold-light); }
+  .sl .at { font-weight: 600; }
+  .sl .at.james { color: #7ab8e0; }
+  .sl .at.sofia { color: #b8d88a; }
+  .sl .at.lena { color: #e8b878; }
+  .sl .at.daisuke { color: #d890c8; }
+  .sl .at.cara { color: #78c8b8; }
+
+  .empty-state { display: none; }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a class="brand" href="#">
+    <span class="logo">N</span>
+    <span class="name">NovaStar</span>
+    <span class="tagline">Hospitality Intelligence</span>
+  </a>
+  <div class="stats">
+    <div class="stat">
+      <div class="num"><span class="status-dot"></span>5/5</div>
+      <div class="lbl">Agents</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="tq">3</div>
+      <div class="lbl">Queue</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="td">12</div>
+      <div class="lbl">Today</div>
+    </div>
+  </div>
+</nav>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="st">Recent Check-Outs <span class="sc" id="gc"></span></div>
+    <div class="s-search">
+      <span class="si">&#x1F50D;</span>
+      <input type="text" placeholder="Search guests..." id="gs" oninput="filterGuests(this.value)">
+    </div>
+    <div class="gl" id="gl"></div>
+  </aside>
+
+  <main class="main">
+    <!-- HERO -- always visible, collapses when workflow runs -->
+    <div class="hero" id="hero">
+      <div class="top-row">
+        <div class="brand-area">
+          <div class="h-icon">&#x1F3E8;</div>
+          <div class="h-text">
+            <h1>Turn Check-Outs Into Comebacks</h1>
+            <div class="slogan"><i>"Every stay tells a story. Make sure it ends with 'when can we come back?'"</i></div>
+          </div>
+        </div>
+        <div class="guest-chip" id="gcChip">
+          <span class="chip-init" id="chipInit"></span>
+          <span class="chip-name" id="chipName"></span>
+          <button class="chip-close" onclick="resetView()">&#x2715;</button>
+        </div>
+      </div>
+      <div class="sub-text">
+        NovaStar's five-agent AI engine transforms raw guest data into personalised retention campaigns in under 90 seconds. Select a guest from the sidebar to see the workflow in action.
+      </div>
+      <div class="stats-bar">
+        <div class="sv"><div class="n">45</div><div class="l">Day Nurture</div></div>
+        <div class="sd"></div>
+        <div class="sv"><div class="n">5</div><div class="l">AI Agents</div></div>
+        <div class="sd"></div>
+        <div class="sv"><div class="n">38</div><div class="l">Properties</div></div>
+        <div class="sd"></div>
+        <div class="sv"><div class="n">34%</div><div class="l">Repeat &rarr; 55%</div></div>
+        <div class="sd"></div>
+        <div class="sv"><div class="n">&lt;90s</div><div class="l">Per Workflow</div></div>
+      </div>
+      <div class="cta-row">
+        <button class="btn-h p" onclick="document.querySelector('.gc')?.click()">&#9654; See It In Action</button>
+        <button class="btn-h s" onclick="document.querySelectorAll('.gc')[2]?.click()">&#x26A0; View At-Risk Guest</button>
+      </div>
+    </div>
+
+    <!-- WORKFLOW -->
+    <div class="wf-area" id="wfArea">
+      <div class="wf-bar" id="wfBar"></div>
+      <div id="wfDisplay"></div>
+      <div class="lg" id="logSec">
+        <div class="lh">
+          <h3>&#x2699; System Log</h3>
+          <span class="lc" id="logC">0 events</span>
+        </div>
+        <div class="sl" id="sl"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const GUESTS = [
+  { id:'G-1042', name:'Claire Benson', type:'Business', badge:'B2B', initClass:'bl', initials:'CB',
+    property:'NovaStar Dublin City Centre', room:'Deluxe King, Room 412', stayed:'3 nights (Mon-Wed)',
+    totalSpent:624, lifetimeStays:11, lifetimeValue:7280, nps:45, npsTrend:'up',
+    preferences:'Top floor, quiet room, early check-in, oat milk in room',
+    satisfactionSignals:'Liked the desk setup. Mentioned slow WiFi. Left 4-star review.',
+    segment:'High-value business regular', rebookProb:0.72,
+    channels:'Direct booking (corporate rate)', lastContact:'14 days ago (no open)', score:'high' },
+  { id:'G-1043', name:'The Hartley Family', type:'Family', badge:'FAM', initClass:'gr', initials:'HF',
+    property:'NovaStar Cork Riverside', room:'Family Suite, Room 208', stayed:'2 nights (Fri-Sun)',
+    totalSpent:412, lifetimeStays:1, lifetimeValue:412, nps:62, npsTrend:'first',
+    preferences:'Cots, high chair, kid-friendly menu, early dinner seating',
+    satisfactionSignals:'Kids loved pool. Parents mentioned broken blind. 5-star Google review.',
+    segment:'First-time family, high NPS', rebookProb:0.48,
+    channels:'Booking.com', lastContact:'None (first stay)', score:'high' },
+  { id:'G-1044', name:'David Chen', type:'Business', badge:'B2B', initClass:'rs', initials:'DC',
+    property:'NovaStar Galway Quay', room:'Standard Double, Room 305', stayed:'1 night (Thursday)',
+    totalSpent:148, lifetimeStays:2, lifetimeValue:356, nps:28, npsTrend:'down',
+    preferences:'None recorded',
+    satisfactionSignals:'Noisy hallway at 2am. No heat in room. Unlikely to return without intervention.',
+    segment:'At-risk business guest', rebookProb:0.18,
+    channels:'Expedia', lastContact:'Never engaged', score:'low' },
+  { id:'G-1045', name:'Elena & Marco Rossi', type:'Couple', badge:'CPL', initClass:'am', initials:'ER',
+    property:'NovaStar Costa del Sol', room:'Seaview Double, Room 614', stayed:'5 nights (Tue-Sun)',
+    totalSpent:1275, lifetimeStays:1, lifetimeValue:1275, nps:58, npsTrend:'first',
+    preferences:'Sea view, late check-out, vegetarian breakfast, anniversary dinner',
+    satisfactionSignals:'Loved balcony. Staff remembered anniversary. 5-star with photos.',
+    segment:'High-spending couple', rebookProb:0.55,
+    channels:'Direct booking (special offer)', lastContact:'None (first stay)', score:'high' },
+  { id:'G-1046', name:'Patricia Ogunlesi', type:'Solo', badge:'SOL', initClass:'pu', initials:'PO',
+    property:'NovaStar Edinburgh Old Town', room:'Single Room, Room 217', stayed:'4 nights (Wed-Sun)',
+    totalSpent:520, lifetimeStays:6, lifetimeValue:3350, nps:50, npsTrend:'stable',
+    preferences:'Quiet floor, extra pillows, tea tray, vegan options',
+    satisfactionSignals:'Regular solo traveller. Appreciates consistency. No complaints. Books direct.',
+    segment:'Loyal solo traveller', rebookProb:0.68,
+    channels:'Direct booking (loyalty rate)', lastContact:'5 days ago (email sent)', score:'high' },
+  { id:'G-1047', name:"Liam O'Brien", type:'Leisure', badge:'LEI', initClass:'te', initials:'LO',
+    property:'NovaStar Dublin City Centre', room:'Standard Twin, Room 509', stayed:'2 nights (Fri-Sun)',
+    totalSpent:276, lifetimeStays:1, lifetimeValue:276, nps:22, npsTrend:'first',
+    preferences:'None recorded',
+    satisfactionSignals:'Disappointed with breakfast. Uncomfortable bed. No review left.',
+    segment:'First-time leisure, silent detractor', rebookProb:0.08,
+    channels:'Booking.com', lastContact:'None', score:'low' }
+];
+
+const AGENTS = [
+  { id:'sofia', name:'Sofia Hart', role:'Researcher & Analyst', emoji:'\u{1F50D}', color:'#b8d88a' },
+  { id:'lena', name:'Lena Okafor', role:'Designer', emoji:'\u{1F3A8}', color:'#e8b878' },
+  { id:'daisuke', name:'Daisuke Tanaka', role:'Maker', emoji:'\u{1F4BB}', color:'#d890c8' },
+  { id:'cara', name:'Cara Flynn', role:'Marketer', emoji:'\u{1F4E2}', color:'#78c8b8' },
+  { id:'james', name:'James Kariuki', role:'Manager', emoji:'\u{1F501}', color:'#7ab8e0' }
+];
+
+let current = null;
+let logE = [];
+let running = false;
+
+function log(aId, msg) {
+  const a = AGENTS.find(x => x.id === aId);
+  const tag = a ? '['+a.name+']' : '[system]';
+  const cls = a ? 'at '+aId : '';
+  const ts = new Date().toLocaleTimeString();
+  logE.push({ ts, tag, cls, msg });
+  const el = document.getElementById('sl');
+  if (el) {
+    el.innerHTML = logE.map(e => `<div><span class="ts">${e.ts}</span> <span class="${e.cls}">${e.tag}</span> ${e.msg}</div>`).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+  document.getElementById('logC').textContent = logE.length + ' events';
+}
+
+function sGen(g) {
+  const spn = (g.totalSpent / parseInt(g.stayed.match(/\d+/)?.[0]||1)).toFixed(0);
+  const si = { Business:'Book 3.2x more nights/year. Lower price sensitivity. Window: 3-5 days.', Family:'2.1x higher response to visuals (pool, kids). Research takes 8-14 days.', Couple:'Celebratory stays convert 3.8x higher on personalised offers.', Solo:'68% rebook within 6 weeks with personalised welcome-back.' };
+  return {
+    v: g.score==='low'?'INTERVENE':g.rebookProb>0.5?'NURTURE':'ENGAGE',
+    vc: g.score==='low'?'kill':g.rebookProb>0.5?'keep':'pivot',
+    seg: g.segment, spn,
+    risk: g.score==='low'?'HIGH - immediate intervention':g.rebookProb<0.4?'MODERATE':'LOW',
+    si: si[g.type]||'',
+    rec: g.score==='low'?'At-risk. Personalised outreach within 24h with recovery offer.':g.rebookProb>0.6?'High-probability repeater. Nurture with loyalty rate.':'Moderate. Segment offer to shift to high-probability.',
+    data: [{v:g.segment,l:'Segment'},{v:'\u20AC'+spn,l:'Spend/Night'},{v:'\u20AC'+g.lifetimeValue,l:'LTV'},{v:Math.round(g.rebookProb*100)+'%',l:'Rebook'},{v:g.nps+' ('+g.npsTrend+')',l:'NPS'}]
+  };
+}
+
+function lGen(g, s) {
+  const u = g.score==='low'; const ch = g.channels.includes('Direct')?'Email + SMS':'Email';
+  const t = [{d:1,ch,a:u?'Recovery + GM apology':'Thank-you + preference capture'},{d:3,ch:'Email',a:'Personalised rebooking offer'},{d:7,ch:g.score==='high'?'Email+SMS':'Email',a:'Social proof + loyalty rate'},{d:21,ch:'Email',a:'Seasonal destination content'},{d:45,ch:'Email',a:'Win-back with enhanced offer'}];
+  const dn = { Family:'Warm, spacious. Kids activities or breakfast.', Business:'Clean, professional. Desk or lobby workspace.', Couple:'Romantic tones. Date-night suggestions.', Solo:'Calm single traveller imagery. Quiet comfort.' };
+  return { urgency: u?'24h':'3-day', channel:ch, touchpoints:t, designNote:dn[g.type]||'' };
+}
+
+function dGen(g, l) {
+  const ns = { 'Claire Benson':'c.benson@corpmail.com','The Hartley Family':'hartley.family@email.com','David Chen':'d.chen@techfirm.co.uk','Elena & Marco Rossi':'elena.rossi@mail.it','Patricia Ogunlesi':'p.ogunlesi@email.com',"Liam O'Brien":'liam.obrien@mail.com' };
+  const fn = g.name.split(' ')[0];
+  return {
+    int: g.score==='low'?'Priority queue - immediate':'Standard batch - next window',
+    to: [{f:'{{first_name}}',v:fn},{f:'{{property}}',v:g.property},{f:'{{room}}',v:g.room.split(',')[0]},{f:'{{dates}}',v:g.stayed},{f:'{{type}}',v:g.type},{f:'{{nps}}',v:g.nps.toString()}],
+    inf: ['CRM trigger: check-out + '+(g.score==='low'?'15min':'2h')+' delay','Template: '+g.type.toLowerCase()+'-post-stay-v2','Merge '+l.touchpoints.length+' tokens','UTM + open/click pixel','SMS fallback'],
+    email: ns[g.name]||'guest@email.com',
+    note: g.score==='low'?'Overlay recovery template (recovery-v1). Send within 15 min.':''
+  };
+}
+
+function cGen(g, s, l, d) {
+  const fn = g.name.split(' ')[0]; const u = s.v==='INTERVENE';
+  const ss = u?[fn+', we dropped the ball. Let us fix it.','A personal note from the GM',fn+', we owe you a better stay.']:g.type==='Business'?[fn+', your home office awaits','Back to business','Same quiet room. Same desk.']:g.type==='Family'?[fn+' family, the pool is still warm','Your kids asked when we are going back','15% off your next weekend']:g.type==='Couple'?[fn+', your balcony is still waiting','Anniversary round two?']:[fn+', a room with your name on it','Solo escape: you, a book, quiet.'];
+  const body = u?'Hi '+fn+',\n\nWe let you down during your stay at '+g.property+', and we are sorry. I would like to personally invite you to give us another chance. Your next stay is on us: a complimentary night, dinner for two, and a room upgrade.\n\nCall me direct.\n\n[GM, '+g.property.split(',')[0]+']':'Hi '+fn+',\n\nIt has been a few days since your stay at '+g.property+'. Next time, we will make sure '+(g.preferences?g.preferences.split(',')[0].toLowerCase():'everything is just right')+'. Use code NOVA'+g.id.split('-')[1]+' for '+Math.round((1-g.rebookProb*0.3)*10)+'% off your next direct booking.\n\nSee you soon,\nNovaStar Hotels';
+  return { subject:ss[0], alts:ss, body, cta:u?'Call the GM':'Book your next stay', offer:u?'Compensatory night + dinner + upgrade':Math.round((1-g.rebookProb*0.3)*10)+'% off (NOVA'+g.id.split('-')[1]+')', channel:l.channel+', SMS fallback' };
+}
+
+function jGen(g, s, l, d, c) {
+  return { gates:[{s:'Sofia - Intelligence',p:true,n:'Segment identified. Risk assessed.'},{s:'Lena - Design',p:true,n:'Journey mapped. Sequence set.'},{s:'Daisuke - Build',p:true,n:'Spec complete. Integration queued.'},{s:'Cara - Copy',p:true,n:'Copy written. A/B ready.'}], decision:s.v==='INTERVENE'?'ESCALATE to GM for personal outreach within 1 hour.':'APPROVE standard sequence.', next:g.name.split(' ')[0]+' enters 45-day track. Review 7-day data before touchpoint 3.' };
+}
+
+function renderGuests() {
+  const el = document.getElementById('gl');
+  const q = (document.getElementById('gs')?.value||'').toLowerCase();
+  const f = GUESTS.filter(g => g.name.toLowerCase().includes(q));
+  document.getElementById('gc').textContent = '('+f.length+')';
+  el.innerHTML = f.map(g => `<div class="gc ${current&&current.id===g.id?'active':''}" data-id="${g.id}">
+    <div class="pl ${g.score}"></div>
+    <div class="r1"><div class="init ${g.initClass}">${g.initials}</div>
+    <div class="nr"><div class="nm">${g.name} <span class="bdg ${g.badge.toLowerCase()}">${g.badge}</span></div>
+    <div class="pr">${g.property} &middot; ${g.room}</div></div></div>
+    <div class="r2"><span class="tag ${g.score}">${g.score==='high'?'High value':g.score==='low'?'At risk':'Medium'}</span>
+    <span class="meta">NPS ${g.nps} &middot; ${g.stayed}</span></div></div>`).join('');
+  el.querySelectorAll('.gc').forEach(c => c.addEventListener('click', () => {
+    const g = GUESTS.find(x => x.id === c.dataset.id);
+    if (g && !running) selectGuest(g);
+  }));
+}
+
+function filterGuests(v) { renderGuests(); }
+
+function selectGuest(g) {
+  if (running) return;
+  current = g; logE = [];
+  document.getElementById('sl').innerHTML = '';
+  document.getElementById('logC').textContent = '0 events';
+  document.getElementById('wfArea').classList.add('visible');
+  document.getElementById('wfDisplay').innerHTML = '';
+  document.getElementById('wfBar').innerHTML = '';
+
+  const hero = document.getElementById('hero');
+  hero.classList.add('compact');
+  document.querySelector('.sub-text').style.display = 'none';
+  document.querySelector('.stats-bar').style.display = 'none';
+  document.querySelector('.cta-row').style.display = 'none';
+  const chip = document.getElementById('gcChip');
+  chip.classList.add('visible');
+  document.getElementById('chipInit').className = 'chip-init '+g.initClass;
+  document.getElementById('chipInit').textContent = g.initials;
+  document.getElementById('chipName').textContent = g.name + ' \u2022 ' + g.id;
+
+  renderGuests();
+  log('system', 'Workflow: '+g.id+' ('+g.name+')');
+  running = true;
+  run(g);
+}
+
+function resetView() {
+  current = null; running = false;
+  document.getElementById('wfArea').classList.remove('visible');
+  document.getElementById('wfDisplay').innerHTML = '';
+  document.getElementById('wfBar').innerHTML = '';
+  const hero = document.getElementById('hero');
+  hero.classList.remove('compact');
+  document.querySelector('.sub-text').style.display = '';
+  document.querySelector('.stats-bar').style.display = '';
+  document.querySelector('.cta-row').style.display = '';
+  document.getElementById('gcChip').classList.remove('visible');
+  renderGuests();
+}
+
+async function run(g) {
+  const s = sGen(g); await sleep(250); log('sofia','Analysis: '+s.seg+'. Verdict: '+s.v+'.'); renderP('sofia'); renderA('sofia',g,s);
+  const l = lGen(g,s); await sleep(350); log('lena','Sequence: '+l.touchpoints.length+' touchpoints.'); renderP('lena'); renderA('lena',g,l);
+  const d = dGen(g,l); await sleep(300); log('daisuke',d.to.length+' tokens. '+d.int); renderP('daisuke'); renderA('daisuke',g,d);
+  const c = cGen(g,s,l,d); await sleep(350); log('cara','Subject: "'+c.subject+'"'); renderP('cara'); renderA('cara',g,c);
+  const j = jGen(g,s,l,d,c); await sleep(250); log('james','All gates passed. Ready for review.'); renderP('james'); renderA('james',g,j,{s,l,d,c});
+  running = false;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function renderP(active) {
+  const ids = ['sofia','lena','daisuke','cara','james'];
+  const names = ['Research','Design','Build','Market','Synthesise'];
+  const emojis = ['\u{1F50D}','\u{1F3A8}','\u{1F4BB}','\u{1F4E2}','\u{1F501}'];
+  const idx = ids.indexOf(active);
+  const bar = document.getElementById('wfBar');
+  bar.innerHTML = ids.map((id,i) => {
+    const st = i<idx?'done':i===idx?'active':'pending';
+    return `<div class="ws ${st}"><span class="wd"></span>${emojis[i]} ${names[i]}</div>`+(i<ids.length-1?'<span class="wa">\u{25B6}</span>':'');
+  }).join('');
+}
+
+function renderA(aId, g, o, ext) {
+  const a = AGENTS.find(x => x.id === aId); if (!a) return;
+  let body = '';
+  if (aId === 'sofia') {
+    body = `<div class="vd ${o.vc}">${o.v}</div><div class="mg">${o.data.map(d=>`<div class="mc"><div class="mv">${d.v}</div><div class="ml">${d.l}</div></div>`).join('')}</div>
+    <h3>Segment</h3><p><strong>${o.seg}</strong></p><p style="margin:4px 0 8px">${o.si}</p><div class="ins">${o.rec}</div><h3>Risk</h3><p>${o.risk}</p>`;
+  } else if (aId === 'lena') {
+    body = `<div class="mg"><div class="mc"><div class="mv">${o.touchpoints.length}</div><div class="ml">Touchpoints</div></div><div class="mc"><div class="mv">45</div><div class="ml">Day Seq.</div></div><div class="mc"><div class="mv sm">${o.urgency}</div><div class="ml">Cadence</div></div></div>
+    <h3>Sequence</h3><table class="dt"><tr><th>Day</th><th>Channel</th><th>Action</th></tr>${o.touchpoints.map(t=>`<tr><td>${t.d}</td><td>${t.ch}</td><td>${t.a}</td></tr>`).join('')}</table>
+    <h3>Design</h3><p>${o.designNote}</p><div class="ins">Flow: ${o.touchpoints.length} touches, ${o.urgency}, ${o.channel}</div>`;
+  } else if (aId === 'daisuke') {
+    body = `<div class="mg"><div class="mc"><div class="mv">${o.to.length}</div><div class="ml">Tokens</div></div><div class="mc"><div class="mv sm">${o.int}</div><div class="ml">Priority</div></div></div>
+    <h3>Tokens</h3><table class="dt"><tr><th>Token</th><th>Value</th></tr>${o.to.map(t=>`<tr><td><code>${t.f}</code></td><td>${t.v}</td></tr>`).join('')}</table>
+    <h3>Infrastructure</h3><ul class="tl">${o.inf.map(i=>`<li>${i}</li>`).join('')}</ul>
+    <p><strong>Target:</strong> <code>${o.email}</code></p>${o.note?`<div class="ins">${o.note}</div>`:''}`;
+  } else if (aId === 'cara') {
+    body = `<div class="mg"><div class="mc"><div class="mv sm">${o.subject}</div><div class="ml">Subject</div></div><div class="mc"><div class="mv">${o.alts.length}</div><div class="ml">A/B Variants</div></div></div>
+    <h3>Variants</h3><div class="svars">${o.alts.map((s,i)=>`<div class="sv ${i===0?'pr':''}">${i===0?'\u2B50 ':''}${s}</div>`).join('')}</div>
+    <h3>Copy</h3><div class="cb">${o.body}</div>
+    <h3>Campaign</h3><p><strong>Channel:</strong> ${o.channel}</p><p><strong>Offer:</strong> ${o.offer}</p><p><strong>CTA:</strong> ${o.cta}</p>`;
+  } else if (aId === 'james') {
+    body = `<div class="vd keep">\u2713 All Gates Passed</div><p style="margin-bottom:10px">All 4 agents completed. Ready for human review.</p>
+    <h3>Gate Review</h3><table class="dt"><tr><th>Stage</th><th>Result</th><th>Note</th></tr>${o.gates.map(g2=>`<tr><td>${g2.s}</td><td>${g2.p?'\u2705 Pass':'\u274C Fail'}</td><td>${g2.n}</td></tr>`).join('')}</table>
+    <h3>Decision</h3><div class="ins" style="border-left-color:${o.decision.includes('ESCALATE')?'var(--red)':'var(--green)'}">${o.decision}</div>
+    <h3>Next</h3><p>${o.next}</p>`;
+  }
+
+  const cont = document.getElementById('wfDisplay');
+  const wrap = document.createElement('div'); wrap.className = 'ao asi';
+  wrap.innerHTML = `<div class="ah"><div class="aa" style="background:${a.color}22;border-color:${a.color}55">${a.emoji}<span class="co">\u2713</span></div>
+    <div class="ai"><div class="an">${a.name}</div><div class="ar">${a.role}</div></div><span class="as done">\u2713 Complete</span></div><div class="ab">${body}</div>`;
+  cont.appendChild(wrap);
+
+  if (aId === 'james' && ext) {
+    const fs = document.createElement('div'); fs.className = 'fs afu d1';
+    const e = ext;
+    fs.innerHTML = `<div class="fh"><div class="fi">\u{1F501}</div><h3>Synthesised Output</h3></div>
+      <div class="fg"><div class="fi2"><div class="fl">Guest</div><div class="fv">${g.name}</div></div>
+      <div class="fi2"><div class="fl">Verdict</div><div class="fv ${e.s.v==='INTERVENE'?'dg':'sc'}">${e.s.v}</div></div>
+      <div class="fi2"><div class="fl">Channel</div><div class="fv ac">${e.l.channel}</div></div>
+      <div class="fi2"><div class="fl">Offer</div><div class="fv">${e.c.offer}</div></div>
+      <div class="fi2"><div class="fl">First Touch</div><div class="fv">Day 1: ${e.l.touchpoints[0].a}</div></div>
+      <div class="fi2"><div class="fl">Target NPS</div><div class="fv sc">${g.nps} \u2192 ${Math.min(g.nps+15,75)}</div></div></div>`;
+    cont.appendChild(fs);
+    const nx = GUESTS[(GUESTS.indexOf(g)+1)%GUESTS.length];
+    const ctrl = document.createElement('div'); ctrl.className = 'ctrls';
+    ctrl.innerHTML = `<button class="btn btn-g" onclick="alert('Approved. '+'${g.name.split(' ')[0]}'+' enters 45-day nurture track.')">\u2705 Approve & Launch</button>
+      <button class="btn btn-o">\u{1F504} Revise</button>
+      <button class="btn btn-p" onclick="selectGuest(GUESTS.find(x=>x.id==='${nx.id}'))">\u25B6 Next: ${nx.name}</button>`;
+    cont.appendChild(ctrl);
+  }
+}
+
+renderGuests();
+</script>
+</body>
+</html>
